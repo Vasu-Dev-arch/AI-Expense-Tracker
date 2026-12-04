@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useContext } from "react";
 import Authlayout from "../../components/Layouts/Authlayout";
 import { useNavigate, Link } from "react-router-dom";
 import Input from "../../components/Inputs/Input";
@@ -6,7 +6,6 @@ import ProfilePicSelector from "../../components/Inputs/ProfilePicSelector";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
 import uploadImage from "../../utils/uploadImage";
-import { useContext } from "react";
 import { UserContext } from "../../context/UserContext";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -64,10 +63,10 @@ const SignUp = () => {
 				navigate("/dashboard");
 			}
 		} catch (error) {
-			if (error.response && error.response.data.message) {
+			if (error.response?.data?.message) {
 				setError(error.response.data.message);
 			} else {
-				setError("Something went wrong");
+				setError(error.message || "Something went wrong");
 			}
 		}
 	};
@@ -86,7 +85,7 @@ const SignUp = () => {
 				navigate("/dashboard");
 			}
 		} catch (error) {
-			if (error.response && error.response.data.message) {
+			if (error.response?.data?.message) {
 				setError(error.response.data.message);
 			} else {
 				setError("Google Sign Up failed");
@@ -96,7 +95,7 @@ const SignUp = () => {
 
 	return (
 		<Authlayout>
-			<div className="lg:w-[70%] w-full flex flex-col justify-center py-6 md:py-0 md:h-full overflow-y-auto">
+			<div className="w-full flex flex-col justify-center py-6">
 				<h3 className="text-xl font-semibold text-primary">
 					Create an account
 				</h3>

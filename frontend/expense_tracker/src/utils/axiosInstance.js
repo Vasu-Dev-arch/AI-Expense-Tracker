@@ -33,19 +33,17 @@ axiosInstance.interceptors.response.use(
     },
 
     (error) => {
-        if(error.response){
-            if(error.response.status === 401){
+        if (error.response) {
+            if (error.response.status === 401 && window.location.pathname !== "/login" && window.location.pathname !== "/signup") {
                 window.location.href = "/login";
-            }
-            else if(error.response.status === 500){
+            } else if (error.response.status === 500) {
                 console.error("Server error");
             }
-            else if(error.code === "ECONNABORTED"){
-                console.error("Console timeout. Please try again");
-            }
-            return Promise.reject(error);
+        } else if (error.code === "ECONNABORTED") {
+            console.error("Request timeout. Please try again");
         }
+        return Promise.reject(error);
     }
-)
+);
 
 export default axiosInstance;

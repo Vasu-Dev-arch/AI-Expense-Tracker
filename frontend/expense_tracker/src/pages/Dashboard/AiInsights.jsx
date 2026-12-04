@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "../../components/Layouts/DashboardLayout";
 import { useUserAuth } from "../../hooks/useUserAuth";
 import { API_PATHS } from "../../utils/apiPaths";
@@ -90,25 +90,38 @@ const Skeleton = () => (
 const AiInsights = () => {
 	useUserAuth();
 
-	const [loading, setLoading] = useState(false);
+	const [loading, setLoading] = useState(true);
 	const [aiData, setAIData] = useState(null);
-
-	const getAIInsights = async () => {
-		if (loading) return;
-		setLoading(true);
-		try {
-			const response = await axiosInstance.get(`${API_PATHS.AI.GET_INSIGHTS}`);
-			if (response.data) setAIData(response.data);
-		} catch (error) {
-			console.log("Something went wrong", error);
-		} finally {
-			setLoading(false);
-		}
-	};
+	const [error, setError] = useState(null);
 
 	useEffect(() => {
-		getAIInsights();
-		return () => {};
+		let isMounted = true;
+
+		const fetchAIInsights = async () => {
+			try {
+				const response = await axiosInstance.get(`${API_PATHS.AI.GET_INSIGHTS}`, {
+					timeout: 30000,
+				});
+				if (isMounted && response.data) {
+					setAIData(response.data);
+				}
+			} catch (err) {
+				console.log("Something went wrong", err);
+				if (isMounted) {
+					setError(err.response?.data?.message || err.message || "Failed to load AI insights");
+				}
+			} finally {
+				if (isMounted) {
+					setLoading(false);
+				}
+			}
+		};
+
+		fetchAIInsights();
+
+		return () => {
+			isMounted = false;
+		};
 	}, []);
 
 	const risk = aiData?.riskScore != null ? getRiskMeta(aiData.riskScore) : null;
@@ -131,7 +144,16 @@ const AiInsights = () => {
 
 				{loading && <Skeleton />}
 
-				{!loading && !aiData && (
+				{!loading && error && (
+					<div className="bg-red-50 dark:bg-red-900/20 rounded-2xl border border-red-200 dark:border-red-800 p-8 text-center">
+						<LuTriangleAlert className="mx-auto text-red-500 text-3xl mb-3" />
+						<p className="text-sm text-red-600 dark:text-red-400">
+							{error}
+						</p>
+					</div>
+				)}
+
+				{!loading && !error && !aiData && (
 					<div className="bg-gradient-to-br from-white to-emerald-50/30 dark:from-slate-800 dark:to-slate-800 rounded-2xl border border-dashed border-emerald-200 dark:border-slate-700 p-12 text-center">
 						<LuSparkles className="mx-auto text-muted text-3xl mb-3" />
 						<p className="text-sm text-muted">

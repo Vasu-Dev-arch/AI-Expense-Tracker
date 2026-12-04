@@ -12,9 +12,20 @@ const aiRoutes = require("./routes/aiRoutes")
 
 const app = express();
 
+app.set("trust proxy", 1);
+
+const allowedOrigins = [
+    ...(process.env.CLIENT_URL || "")
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
+        .filter(Boolean),
+    "http://localhost:5173",
+    "http://localhost:5174",
+];
+
 app.use(
     cors({
-        origin: process.env.CLIENT_URL || "*" ,
+        origin: process.env.CLIENT_URL ? allowedOrigins : "*",
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'DELETE'],
         allowedHeaders: ['Content-Type', 'Authorization'],
@@ -24,6 +35,14 @@ app.use(
 app.use(express.json());
 
 connectDB();
+
+app.get("/", (req, res) => {
+    res.status(200).json({ status: "ok", service: "expense-tracker-backend" });
+});
+
+app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 
 app.use("/api/v1/auth", authRoutes)

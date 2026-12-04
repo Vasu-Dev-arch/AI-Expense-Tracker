@@ -10,11 +10,11 @@ const hashSummary = (summary) =>
 
 const fetchInsightsFromGroq = async (financialSummary) => {
   const completion = await groq.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+    model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
     messages: [
       {
         role: "system",
-        content: "You are a financial advisor. Respond only with valid JSON.",
+        content: "You are a financial advisor. All monetary amounts are in Indian Rupees (₹ / INR). Respond only with valid JSON.",
       },
       {
         role: "user",
@@ -23,7 +23,7 @@ Analyze:
 
 ${JSON.stringify(financialSummary)}
 
-Return JSON:
+Return JSON with string fields except numeric riskScore (0-10) and string arrays for recommendations and warnings:
 
 {
   "summary": "",
@@ -39,12 +39,25 @@ Return JSON:
 `,
       },
     ],
+    response_format: { type: "json_object" },
     temperature: 0.7,
   });
 
-  let raw = completion.choices[0].message.content;
+  let raw = completion.choices[0].message.content || "{}";
   raw = raw.replace(/```json/g, "").replace(/```/g, "").trim();
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+
+  return {
+    summary: String(parsed.summary || ""),
+    topCategory: String(parsed.topCategory || ""),
+    spendingTrend: String(parsed.spendingTrend || ""),
+    savingsOpportunity: String(parsed.savingsOpportunity || ""),
+    riskScore: Number.isFinite(Number(parsed.riskScore)) ? Number(parsed.riskScore) : 0,
+    budgetSuggestion: String(parsed.budgetSuggestion || ""),
+    prediction: String(parsed.prediction || ""),
+    recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations.map(String) : [],
+    warnings: Array.isArray(parsed.warnings) ? parsed.warnings.map(String) : [],
+  };
 };
 
 

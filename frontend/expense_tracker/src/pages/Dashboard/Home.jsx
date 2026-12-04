@@ -50,7 +50,9 @@ const Home = () => {
 
   const fetchAiData = async () => {
     try {
-      const response = await axiosInstance.get(`${API_PATHS.AI.GET_INSIGHTS}`);
+      const response = await axiosInstance.get(`${API_PATHS.AI.GET_INSIGHTS}`, {
+        timeout: 30000,
+      });
       if (response.data) setAiData(response.data);
     } catch (error) {
       console.log("AI insights fetch failed", error);

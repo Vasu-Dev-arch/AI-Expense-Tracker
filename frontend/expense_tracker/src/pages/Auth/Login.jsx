@@ -1,11 +1,9 @@
-import React, { useState } from "react";
+import { useState, useContext } from "react";
 import Authlayout from "../../components/Layouts/Authlayout";
 import { useNavigate, Link } from "react-router-dom";
 import Input from "../../components/Inputs/Input";
-import axios from "axios";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
-import { useContext } from "react";
 import { UserContext } from "../../context/UserContext";
 import { GoogleLogin } from "@react-oauth/google";
 
@@ -48,10 +46,10 @@ const Login = () => {
 				navigate("/dashboard");
 			}
 		} catch (error) {
-			if (error.response && error.response.data.message) {
+			if (error.response?.data?.message) {
 				setError(error.response.data.message);
 			} else {
-				setError("Something went wrong");
+				setError(error.message || "Something went wrong");
 			}
 		}
 	};
@@ -70,7 +68,7 @@ const Login = () => {
 				navigate("/dashboard");
 			}
 		} catch (error) {
-			if (error.response && error.response.data.message) {
+			if (error.response?.data?.message) {
 				setError(error.response.data.message);
 			} else {
 				setError("Google login failed");
@@ -80,7 +78,7 @@ const Login = () => {
 
 	return (
 		<Authlayout>
-			<div className="lg:w-[70%] h-3/4 md:h-full flex flex-col justify-center">
+			<div className="w-full flex flex-col justify-center">
 				<h3 className="text-xl font-semibold text-primary">Welcome back</h3>
 
 				<p className="text-xs text-secondary mt-[5px] mb-6">
